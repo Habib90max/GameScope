@@ -1,0 +1,21 @@
+# Python
+__pycache__/
+*.pyc
+venv/
+.env
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Dataset
+dataset/*.csv
+
+# Machine Learning
+models/*.pkl
+
+# Frontend
+node_modules/
+frontend/dist/
+
+# IDE
+.vscode/
