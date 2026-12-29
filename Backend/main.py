@@ -3,12 +3,21 @@ import pandas as pd
 from pathlib import Path
 import joblib
 from pydantic import BaseModel
+from fastapi.middleware.cors import CORSMiddleware
 
 # Create FastAPI application
 app = FastAPI(
     title="GameScope API",
     description="Backend API for Video Game Market Intelligence",
     version="1.0.0"
+)
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["http://localhost:5173"],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
 )
 
 # Home endpoint
@@ -113,6 +122,96 @@ def top_games():
     return {
         "games": top_10.to_dict(orient="records")
     }
+
+@app.get("/data/games")
+def get_games(
+    search: str = "",
+    genre: str = "",
+    platform: str = "",
+    year: int | None = None ,
+    page: int = 1,
+    page_size: int = 20,
+    sort_by: str = "Global_Sales",
+    sort_order: str = "desc"
+):
+    filtered = df.copy()
+
+    # Search by game title
+    if search:
+        filtered = filtered[
+            filtered["Name"].str.contains(
+                search, case=False, na=False
+            )
+        ]
+
+    # Filter by genre
+    if genre:
+        filtered = filtered[filtered["Genre"] == genre]
+
+    # Filter by platform
+    if platform:
+        filtered = filtered[filtered["Platform"] == platform]
+
+    # Filter by release year
+    if year is not None:
+        filtered = filtered[
+            filtered["Year_of_Release"] == year
+        ]
+    allowed_sort_columns = [
+    "Name",
+    "Platform",
+    "Genre",
+    "Year_of_Release",
+    "Global_Sales"
+]
+
+    if sort_by not in allowed_sort_columns:
+        sort_by = "Global_Sales"
+
+    if sort_order.lower() not in ["asc", "desc"]:
+        sort_order = "desc"
+
+    filtered = filtered.sort_values(
+    by=sort_by,
+    ascending=(sort_order.lower() == "asc"),
+    na_position="last"
+)
+    total = len(filtered)
+
+    # Pagination
+    page = max(page, 1)
+    page_size = max(1, min(page_size, 100))
+
+    start = (page - 1) * page_size
+    end = start + page_size
+
+    records = filtered.iloc[start:end].copy()
+
+    # Make missing values JSON-safe
+    records = records.astype(object).where(
+        pd.notna(records), None
+    )
+
+    return {
+        "total": total,
+        "page": page,
+        "page_size": page_size,
+        "total_pages": (total + page_size - 1) // page_size,
+        "games": records.to_dict(orient="records")
+    }
+
+
+@app.get("/data/filter-options")
+def get_filter_options():
+    return {
+        "genres": sorted(df["Genre"].dropna().unique().tolist()),
+        "platforms": sorted(df["Platform"].dropna().unique().tolist()),
+        "years": sorted(
+            df["Year_of_Release"].dropna().astype(int).unique().tolist(),
+            reverse=True
+        )
+    }
+
 
 @app.get("/analytics/sales-by-year")
 def sales_by_year():
