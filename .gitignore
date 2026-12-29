@@ -8,14 +8,14 @@ venv/
 .ipynb_checkpoints/
 
 # Dataset
-dataset/*.csv
+Dataset/*.csv
 
 # Machine Learning
-models/*.pkl
+Models/*.pkl
 
 # Frontend
 node_modules/
-frontend/dist/
+Frontend/dist/
 
 # IDE
 .vscode/
