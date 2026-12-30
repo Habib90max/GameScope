@@ -5,3 +5,12 @@ numpy
 scikit-learn
 joblib
 pydantic
+langchain
+langchain-community
+langchain-text-splitters
+langchain-huggingface
+sentence-transformers
+faiss-cpu
+pypdf
+google-genai
+python-dotenv

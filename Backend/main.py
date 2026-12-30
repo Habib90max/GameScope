@@ -4,6 +4,7 @@ from pathlib import Path
 import joblib
 from pydantic import BaseModel
 from fastapi.middleware.cors import CORSMiddleware
+from Backend.rag import answer_question
 
 # Create FastAPI application
 app = FastAPI(
@@ -82,6 +83,9 @@ class GameInput(BaseModel):
     Year_of_Release: float
     Genre: str
     Publisher: str
+
+class AssistantQuestion(BaseModel):
+    question: str
 
 @app.post("/predict")
 def predict_sales(game: GameInput):
@@ -250,3 +254,8 @@ def top_publishers():
         "publishers": publisher_sales.index.tolist(),
         "sales": publisher_sales.round(2).tolist()
     }
+
+@app.post("/assistant/ask")
+def ask_assistant(request: AssistantQuestion):
+    result = answer_question(request.question)
+    return result

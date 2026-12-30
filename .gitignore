@@ -19,3 +19,9 @@ Frontend/dist/
 
 # IDE
 .vscode/
+
+# Environment variables and secrets
+.env
+
+# Generated vector database
+Backend/faiss_index/

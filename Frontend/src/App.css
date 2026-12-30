@@ -1056,3 +1056,33 @@ tbody tr:hover {
     padding: 20px;
   }
 }
+
+.assistant-heading-actions {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.clear-chat-button {
+  background: transparent;
+  border: 1px solid rgba(167, 139, 250, 0.35);
+  color: #a78bfa;
+  padding: 9px 14px;
+  border-radius: 6px;
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.clear-chat-button:hover:not(:disabled) {
+  background: rgba(167, 139, 250, 0.12);
+  border-color: #a78bfa;
+}
+
+.clear-chat-button:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}

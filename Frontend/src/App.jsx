@@ -1,10 +1,11 @@
-
+import ReactMarkdown from 'react-markdown'
 import { useEffect, useState } from 'react'
 import {
   BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip,
   ResponsiveContainer, AreaChart, Area, PieChart, Pie, Cell
 } from 'recharts'
 import './App.css'
+import './Assistant.css'
 
 const API = 'http://127.0.0.1:8000'
 
@@ -47,6 +48,12 @@ const [predictionInput, setPredictionInput] = useState({
 const [prediction, setPrediction] = useState(null)
 const [predictionLoading, setPredictionLoading] = useState(false)
 const [predictionError, setPredictionError] = useState('')
+
+// GameScope AI assistant
+const [assistantQuestion, setAssistantQuestion] = useState('')
+const [assistantMessages, setAssistantMessages] = useState([])
+const [assistantLoading, setAssistantLoading] = useState(false)
+const [assistantError, setAssistantError] = useState('')
 
 
   useEffect(() => {
@@ -185,6 +192,79 @@ const handlePrediction = async (e) => {
     setPredictionLoading(false)
   }
 }  
+  
+const handleAssistantSubmit = async (e) => {
+  e.preventDefault()
+
+  const question = assistantQuestion.trim()
+
+  if (!question || assistantLoading) return
+
+  setAssistantMessages(current => [
+    ...current,
+    { role: 'user', content: question }
+  ])
+  setAssistantQuestion('')
+  setAssistantLoading(true)
+  setAssistantError('')
+
+  try {
+    const response = await fetch(`${API}/assistant/ask`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ question })
+    })
+
+    if (!response.ok) {
+      if (response.status === 404) {
+        throw new Error('The assistant service is unavailable.')
+      }
+
+      if (response.status >= 500) {
+        throw new Error('The AI service is temporarily unavailable. Please try again later.')
+      }
+
+      throw new Error('Your question could not be processed. Please try again.')
+    }
+
+    let data
+
+    try {
+      data = await response.json()
+    } catch {
+      throw new Error('The server returned an invalid response. Please try again.')
+    }
+
+    if (!data.answer || typeof data.answer !== 'string') {
+      throw new Error('The assistant returned an empty response. Please try again.')
+    }
+
+    setAssistantMessages(current => [
+      ...current,
+      {
+        role: 'assistant',
+        content: data.answer,
+        sources: Array.isArray(data.sources) ? data.sources : []
+      }
+    ])
+
+  } catch (err) {
+    if (err instanceof TypeError) {
+      setAssistantError('Cannot connect to GameScope AI. Please check that the backend server is running.')
+    } else {
+      setAssistantError(err.message || 'Something went wrong. Please try again.')
+    }
+  } finally {
+    setAssistantLoading(false)
+  }
+}
+
+
+  const askSuggestedQuestion = (question) => {
+    setAssistantQuestion(question)
+    document.getElementById('assistant-input')?.focus()
+  }
+
   return (
     <div className="app-shell">
       <aside className="sidebar">
@@ -759,6 +839,115 @@ const handlePrediction = async (e) => {
     </div>
   )}
 </section>
+
+        <section className="section-intro" id="assistant">
+          <div>
+            <span className="section-kicker">09 / KNOWLEDGE ASSISTANT</span>
+            <h2>Ask the gaming industry</h2>
+          </div>
+          <p>Explore industry insights with answers grounded in the knowledge base.</p>
+        </section>
+
+        <section className="assistant-panel">
+          <div className="assistant-panel-heading">
+            <div>
+              <span className="panel-kicker">GAMESCOPE INTELLIGENCE</span>
+              <h3>Your gaming market research companion</h3>
+              <p>Ask a question about video games, players, or the industry.</p>
+            </div>
+            <div className="assistant-heading-actions">
+  <button
+    type="button"
+    className="clear-chat-button"
+    onClick={() => {
+      setAssistantMessages([])
+      setAssistantError('')
+      setAssistantQuestion('')
+    }}
+    disabled={assistantMessages.length === 0}
+  >
+    CLEAR CHAT
+  </button>
+
+  <span className="assistant-status"><i></i> AI ONLINE</span>
+</div>
+          </div>
+
+          {assistantMessages.length === 0 && (
+            <div className="assistant-welcome">
+              <span className="assistant-orb">✳</span>
+              <h4>What would you like to know?</h4>
+              <p>Answers are generated from the documents in GameScope's knowledge base.</p>
+              <div className="assistant-suggestions">
+                {[
+                  'How do video games help strengthen family relationships?',
+                  'What do parents think about video games?',
+                  'How do video games bring people together?'
+                ].map(question => (
+                  <button type="button" key={question} onClick={() => askSuggestedQuestion(question)}>
+                    {question}<span>↗</span>
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {assistantMessages.length > 0 && (
+            <div className="assistant-messages" aria-live="polite">
+              {assistantMessages.map((message, index) => (
+                <div
+                  className={`assistant-message ${message.role === 'user' ? 'user-message' : 'bot-message'}`}
+                  key={`${message.role}-${index}`}
+                >
+                  <span className="message-label">
+                    {message.role === 'user' ? 'YOU' : 'GAMESCOPE AI'}
+                  </span>
+                  <div className="assistant-markdown">
+  <ReactMarkdown>{message.content}</ReactMarkdown>
+</div>
+                  {message.sources?.length > 0 && (
+                    <div className="assistant-sources">
+                      <span>SOURCES</span>
+                      {message.sources.map((source, sourceIndex) => (
+                        <span className="source-chip" key={`${source.document}-${source.page}-${sourceIndex}`}>
+                          {source.document} · Page {Number(source.page) + 1}
+                        </span>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              ))}
+              {assistantLoading && (
+                <div className="assistant-message bot-message assistant-thinking">
+                  <span className="message-label">GAMESCOPE AI</span>
+                  <p>Searching the knowledge base and preparing an answer...</p>
+                </div>
+              )}
+            </div>
+          )}
+
+          {assistantError && <p className="assistant-error">{assistantError}</p>}
+
+          <form className="assistant-form" onSubmit={handleAssistantSubmit}>
+            <input
+              id="assistant-input"
+              type="text"
+              value={assistantQuestion}
+              onChange={e => setAssistantQuestion(e.target.value)}
+              placeholder="Ask GameScope anything about the gaming industry..."
+              maxLength={1000}
+              disabled={assistantLoading}
+              aria-label="Ask GameScope AI a question"
+            />
+            <button type="submit" disabled={assistantLoading || !assistantQuestion.trim()}>
+              {assistantLoading ? 'THINKING...' : 'ASK AI ↗'}
+            </button>
+          </form>
+          <p className="assistant-disclaimer">
+            Responses are based on the available knowledge-base documents. Source statistics may describe
+            the U.S. industry and should not be interpreted as global sales figures.
+          </p>
+        </section>
 
         <footer className="footer">
           <span>GAMESCOPE / MARKET OBSERVATORY</span>
