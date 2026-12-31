@@ -74,7 +74,7 @@ DATA_PATH = BASE_DIR / "Dataset" / "cleaned_video_game_sales.csv"
 df = pd.read_csv(DATA_PATH)
 
 # Load trained Random Forest model
-MODEL_PATH = BASE_DIR / "models" / "random_forest_model.pkl"
+MODEL_PATH = BASE_DIR / "Models" / "random_forest_model.pkl"
 
 model = joblib.load(MODEL_PATH)
 
@@ -86,6 +86,82 @@ class GameInput(BaseModel):
 
 class AssistantQuestion(BaseModel):
     question: str
+
+def get_dataset_context():
+
+    # Overall dataset information
+    summary = {
+        "total_games": len(df),
+        "total_platforms": df["Platform"].nunique(),
+        "total_genres": df["Genre"].nunique(),
+        "total_publishers": df["Publisher"].nunique(),
+        "total_global_sales": round(df["Global_Sales"].sum(), 2)
+    }
+
+    # Sales by genre
+    genre_sales = (
+        df.groupby("Genre")["Global_Sales"]
+        .sum()
+        .sort_values(ascending=False)
+        .round(2)
+        .to_dict()
+    )
+
+    # Sales by platform
+    platform_sales = (
+        df.groupby("Platform")["Global_Sales"]
+        .sum()
+        .sort_values(ascending=False)
+        .head(15)
+        .round(2)
+        .to_dict()
+    )
+
+    # Sales by publisher
+    publisher_sales = (
+        df.groupby("Publisher")["Global_Sales"]
+        .sum()
+        .sort_values(ascending=False)
+        .head(15)
+        .round(2)
+        .to_dict()
+    )
+
+    # Sales by year
+    yearly_sales = (
+        df.groupby("Year_of_Release")["Global_Sales"]
+        .sum()
+        .sort_index()
+        .round(2)
+        .to_dict()
+    )
+
+    # Top 10 games
+    top_games = (
+        df.nlargest(10, "Global_Sales")
+        [["Name", "Platform", "Year_of_Release",
+          "Genre", "Global_Sales"]]
+        .to_dict(orient="records")
+    )
+
+    # Regional sales
+    regional_sales = (
+        df[["NA_Sales", "EU_Sales", "JP_Sales", "Other_Sales"]]
+        .sum()
+        .round(2)
+        .to_dict()
+    )
+
+    return {
+        "summary": summary,
+        "sales_by_genre": genre_sales,
+        "top_15_platforms": platform_sales,
+        "top_15_publishers": publisher_sales,
+        "sales_by_year": yearly_sales,
+        "top_10_games": top_games,
+        "regional_sales": regional_sales
+    }
+
 
 @app.post("/predict")
 def predict_sales(game: GameInput):
@@ -257,5 +333,6 @@ def top_publishers():
 
 @app.post("/assistant/ask")
 def ask_assistant(request: AssistantQuestion):
-    result = answer_question(request.question)
+    dataset_context = get_dataset_context()
+    result = answer_question(request.question, dataset_context)
     return result

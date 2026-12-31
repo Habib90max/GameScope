@@ -12,6 +12,7 @@ const API = 'http://127.0.0.1:8000'
 const COLORS = ['#a78bfa', '#c4f05b', '#fb923c', '#38bdf8']
 
 function App() {
+  const [sidebarOpen, setSidebarOpen] = useState(false)
   const [summary, setSummary] = useState(null)
   const [genreData, setGenreData] = useState([])
   const [platformData, setPlatformData] = useState([])
@@ -267,7 +268,15 @@ const handleAssistantSubmit = async (e) => {
 
   return (
     <div className="app-shell">
-      <aside className="sidebar">
+      <aside className={`sidebar ${sidebarOpen ? 'sidebar-open' : ''}`}>
+        <button
+  className="sidebar-close"
+  type="button"
+  onClick={() => setSidebarOpen(false)}
+  aria-label="Close sidebar"
+>
+  ✕
+</button>
         <div className="brand">
           <div className="brand-icon">G</div>
           <div>
@@ -278,25 +287,34 @@ const handleAssistantSubmit = async (e) => {
 
         <p className="nav-label">WORKSPACE</p>
         <nav className="navigation">
-          <a className="nav-link active" href="#overview">
-            <span>◈</span> Overview
-          </a>
-          <a className="nav-link" href="#genres">
-            <span>▤</span> Genre Analysis
-          </a>
-          <a className="nav-link" href="#platforms">
-            <span>▣</span> Platforms
-          </a>
-          <a className="nav-link" href="#timeline">
-            <span>⌁</span> Market Timeline
-          </a>
-          <a className="nav-link" href="#publishers">
-            <span>♛</span> Publishers
-          </a>
-          <a className="nav-link" href="#games">
-            <span>▦</span> Top Games
-          </a>
-        </nav>
+  <a className="nav-link" href="#overview" onClick={() => setSidebarOpen(false)}>
+    <span>◈</span> Overview
+  </a>
+  <a className="nav-link" href="#genres" onClick={() => setSidebarOpen(false)}>
+    <span>▤</span> Genre Analysis
+  </a>
+  <a className="nav-link" href="#platforms" onClick={() => setSidebarOpen(false)}>
+    <span>▣</span> Platforms
+  </a>
+  <a className="nav-link" href="#timeline" onClick={() => setSidebarOpen(false)}>
+    <span>⌁</span> Market Timeline
+  </a>
+  <a className="nav-link" href="#publishers" onClick={() => setSidebarOpen(false)}>
+    <span>♛</span> Publishers
+  </a>
+  <a className="nav-link" href="#games" onClick={() => setSidebarOpen(false)}>
+    <span>▦</span> Top Games
+  </a>
+  <a className="nav-link" href="#explore" onClick={() => setSidebarOpen(false)}>
+    <span>⌕</span> Explore Data
+  </a>
+  <a className="nav-link" href="#predictions" onClick={() => setSidebarOpen(false)}>
+    <span>✳</span> Predictions
+  </a>
+  <a className="nav-link" href="#assistant" onClick={() => setSidebarOpen(false)}>
+    <span>✧</span> AI Assistant
+  </a>
+</nav>
 
         <div className="sidebar-bottom">
           <div className="live-indicator">
@@ -311,15 +329,27 @@ const handleAssistantSubmit = async (e) => {
 
       <main className="main-content">
         <header className="topbar">
-          <div>
-            <p className="eyebrow">DATA INTELLIGENCE / VIDEO GAMES</p>
-            <h1>Market Overview<span>.</span></h1>
-          </div>
-          <div className="topbar-right">
-            <span className="period-tag">1980 — 2020</span>
-            <div className="avatar">GS</div>
-          </div>
-        </header>
+  <div className="topbar-left">
+    <button
+      className="sidebar-toggle"
+      type="button"
+      onClick={() => setSidebarOpen(current => !current)}
+      aria-label="Toggle navigation sidebar"
+    >
+      ☰
+    </button>
+
+    <div>
+      <p className="eyebrow">DATA INTELLIGENCE / VIDEO GAMES</p>
+      <h1>Market Overview<span>.</span></h1>
+    </div>
+  </div>
+
+  <div className="topbar-right">
+    <span className="period-tag">1980 — 2020</span>
+    <div className="avatar">GS</div>
+  </div>
+</header>
 
         {error && <div className="error-message">{error}</div>}
 
@@ -340,7 +370,6 @@ const handleAssistantSubmit = async (e) => {
             <div className="orbit orbit-two"></div>
             <div className="orbit orbit-three"></div>
             <div className="hero-symbol">G<span>+</span></div>
-            <div className="art-caption">GAMING<br />INTELLIGENCE</div>
           </div>
           <div className="hero-number">
             <span>GLOBAL MARKET SALES</span>
@@ -845,7 +874,7 @@ const handleAssistantSubmit = async (e) => {
             <span className="section-kicker">09 / KNOWLEDGE ASSISTANT</span>
             <h2>Ask the gaming industry</h2>
           </div>
-          <p>Explore industry insights with answers grounded in the knowledge base.</p>
+          <p>Explore video game sales data and gaming industry insights with grounded AI answers.</p>
         </section>
 
         <section className="assistant-panel">
@@ -877,12 +906,13 @@ const handleAssistantSubmit = async (e) => {
             <div className="assistant-welcome">
               <span className="assistant-orb">✳</span>
               <h4>What would you like to know?</h4>
-              <p>Answers are generated from the documents in GameScope's knowledge base.</p>
+              <p>Ask questions about GameScope dataset statistics or explore gaming industry knowledge through referenced documents.</p>
               <div className="assistant-suggestions">
                 {[
-                  'How do video games help strengthen family relationships?',
-                  'What do parents think about video games?',
-                  'How do video games bring people together?'
+  "Which platform has the highest global sales?",
+  "Who are the top 5 publishers by global sales?",
+  "How have video game sales changed over the years?",
+  "Which region has the highest video game sales?",
                 ].map(question => (
                   <button type="button" key={question} onClick={() => askSuggestedQuestion(question)}>
                     {question}<span>↗</span>
@@ -905,16 +935,46 @@ const handleAssistantSubmit = async (e) => {
                   <div className="assistant-markdown">
   <ReactMarkdown>{message.content}</ReactMarkdown>
 </div>
-                  {message.sources?.length > 0 && (
-                    <div className="assistant-sources">
-                      <span>SOURCES</span>
-                      {message.sources.map((source, sourceIndex) => (
-                        <span className="source-chip" key={`${source.document}-${source.page}-${sourceIndex}`}>
-                          {source.document} · Page {Number(source.page) + 1}
-                        </span>
-                      ))}
-                    </div>
-                  )}
+                  
+{message.sources?.length > 0 && (
+  <div className="assistant-sources">
+    <span>SOURCES</span>
+
+    {message.sources.map((source, sourceIndex) => (
+      <div
+        className={`source-chip ${
+          source.type === 'dataset' ? 'dataset-source' : 'pdf-source'
+        }`}
+        key={`${source.document}-${source.page ?? 'dataset'}-${sourceIndex}`}
+      >
+        {source.type === 'dataset' ? (
+          <>
+            <span>▤</span>
+            <span>
+              <strong>{source.document}</strong>
+              <small>{source.details}</small>
+            </span>
+            <span className="source-type">DATASET</span>
+          </>
+        ) : (
+          <>
+            <span>▤</span>
+            <span>
+              <strong>{source.document}</strong>
+              <small>
+                {source.page !== undefined && source.page !== null
+                  ? `Page ${Number(source.page) + 1}`
+                  : 'Knowledge base document'}
+              </small>
+            </span>
+            <span className="source-type">PDF</span>
+          </>
+        )}
+      </div>
+    ))}
+  </div>
+)}
+
                 </div>
               ))}
               {assistantLoading && (
@@ -944,8 +1004,7 @@ const handleAssistantSubmit = async (e) => {
             </button>
           </form>
           <p className="assistant-disclaimer">
-            Responses are based on the available knowledge-base documents. Source statistics may describe
-            the U.S. industry and should not be interpreted as global sales figures.
+            Responses are grounded in the GameScope dataset and available knowledge-base documents. Historical dataset statistics and U.S.-specific industry findings are clearly distinguished.
           </p>
         </section>
 

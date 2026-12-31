@@ -9,6 +9,7 @@ venv/
 
 # Dataset
 Dataset/*.csv
+!Dataset/cleaned_video_game_sales.csv
 
 # Machine Learning
 Models/*.pkl
