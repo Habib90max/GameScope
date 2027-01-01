@@ -7,7 +7,7 @@ import {
 import './App.css'
 import './Assistant.css'
 
-const API = 'http://127.0.0.1:8000'
+const API = import.meta.env.VITE_API_URL || 'http://127.0.0.1:8000'
 
 const COLORS = ['#a78bfa', '#c4f05b', '#fb923c', '#38bdf8']
 
@@ -323,7 +323,7 @@ const handleAssistantSubmit = async (e) => {
             <strong>LIVE</strong>
           </div>
           <p>Video Game Sales Dataset</p>
-          <small>GameScope © 2026</small>
+          <small>GameScope © 2027</small>
         </div>
       </aside>
 
@@ -1009,7 +1009,7 @@ const handleAssistantSubmit = async (e) => {
         </section>
 
         <footer className="footer">
-          <span>GAMESCOPE / MARKET OBSERVATORY</span>
+          <span>DEVELOPED BY HABIB AHMED · GAMESCOPE</span>
           <span>BUILT WITH REACT · FASTAPI · SCIKIT-LEARN</span>
         </footer>
       </main>
