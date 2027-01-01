@@ -7,7 +7,7 @@ import {
 import './App.css'
 import './Assistant.css'
 
-const API = import.meta.env.VITE_API_URL || 'http://127.0.0.1:8000'
+const API = (import.meta.env.VITE_API_URL || 'http://127.0.0.1:8000').replace(/\/+$/, '')
 
 const COLORS = ['#a78bfa', '#c4f05b', '#fb923c', '#38bdf8']
 
