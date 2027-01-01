@@ -185,9 +185,7 @@ Interactive API documentation is available at `/docs`.
 
 ## Author
 
-**Habib**
-
-Introduction to Data Science — Semester Project
+**Habib Ahmed**
 
 **GameScope | Video Game Market Intelligence**
 
