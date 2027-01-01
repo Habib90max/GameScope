@@ -26,3 +26,5 @@ Frontend/dist/
 
 # Generated vector database
 Backend/faiss_index/
+
+Backend/Knowledge_Base/

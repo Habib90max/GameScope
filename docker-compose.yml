@@ -6,6 +6,8 @@ services:
     container_name: gamescope-backend
     env_file:
       - .env
+    environment:
+      ENABLE_KNOWLEDGE_BASE: "false"
     ports:
       - "8000:8000"
 
