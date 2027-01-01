@@ -6,13 +6,11 @@ ENV PYTHONUNBUFFERED=1
 ENV PYTHONDONTWRITEBYTECODE=1
 ENV ENABLE_KNOWLEDGE_BASE=false
 
-COPY requirements.txt .
+COPY requirements-cloud.txt .
 
 RUN pip install --no-cache-dir --upgrade pip
 
-RUN pip install --no-cache-dir torch --index-url https://download.pytorch.org/whl/cpu
-
-RUN pip install --no-cache-dir -r requirements.txt
+RUN pip install --no-cache-dir -r requirements-cloud.txt
 
 RUN pip install --no-cache-dir gdown
 

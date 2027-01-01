@@ -1,9 +1,5 @@
 
 from pathlib import Path
-from langchain_community.document_loaders import PyPDFLoader
-from langchain_text_splitters import RecursiveCharacterTextSplitter
-from langchain_huggingface import HuggingFaceEmbeddings
-from langchain_community.vectorstores import FAISS
 import os
 from dotenv import load_dotenv
 from google import genai
@@ -13,28 +9,32 @@ BASE_DIR = Path(__file__).resolve().parent
 KNOWLEDGE_BASE = BASE_DIR / "Knowledge_Base"
 
 def load_documents():
+    from langchain_community.document_loaders import PyPDFLoader
+
     documents = []
 
     for pdf_file in KNOWLEDGE_BASE.glob("*.pdf"):
         loader = PyPDFLoader(str(pdf_file))
         pdf_documents = loader.load()
-
         documents.extend(pdf_documents)
 
     return documents
 
 
 def split_documents(documents):
+    from langchain_text_splitters import RecursiveCharacterTextSplitter
+
     text_splitter = RecursiveCharacterTextSplitter(
         chunk_size=1000,
         chunk_overlap=200
     )
 
-    chunks = text_splitter.split_documents(documents)
-
-    return chunks
+    return text_splitter.split_documents(documents)
 
 def create_vector_database(chunks):
+    from langchain_huggingface import HuggingFaceEmbeddings
+    from langchain_community.vectorstores import FAISS
+
     embeddings = HuggingFaceEmbeddings(
         model_name="sentence-transformers/all-MiniLM-L6-v2"
     )
@@ -44,9 +44,7 @@ def create_vector_database(chunks):
         embedding=embeddings
     )
 
-    vector_db.save_local(
-        str(BASE_DIR / "faiss_index")
-    )
+    vector_db.save_local(str(BASE_DIR / "faiss_index"))
 
     return vector_db
 
@@ -68,7 +66,7 @@ load_dotenv(PROJECT_DIR / ".env")
 # Enable the local knowledge base by default.
 # Set this to false on Render to disable PDF retrieval.
 KNOWLEDGE_BASE_ENABLED = (
-    os.getenv("ENABLE_KNOWLEDGE_BASE", "false").lower() == "true"
+    os.getenv("ENABLE_KNOWLEDGE_BASE", "true").lower() == "true"
 )
 
 api_key = os.getenv("GEMINI_API_KEY")
@@ -80,6 +78,9 @@ client = genai.Client(api_key=api_key)
 
 
 def load_vector_database():
+    from langchain_huggingface import HuggingFaceEmbeddings
+    from langchain_community.vectorstores import FAISS
+
     embeddings = HuggingFaceEmbeddings(
         model_name="sentence-transformers/all-MiniLM-L6-v2"
     )
