@@ -13,6 +13,26 @@ The application allows users to:
 - Estimate global sales using a Random Forest Regressor.
 - Ask gaming-industry questions through an AI-powered assistant with source references.
 
+## Live Demo
+
+- **Frontend:** https://gamescope-omega-inky.vercel.app/
+- **Backend API:** https://main-gamescope-habibs-workspace.light-cloud.io
+- **API Documentation:** https://main-gamescope-habibs-workspace.light-cloud.io/docs
+
+## Application Screenshots
+
+### Dashboard
+![GameScope Dashboard](Screenshots/Dashboard.png)
+
+### Explore Data
+![Explore Data](Screenshots/Explore.png)
+
+### Sales Prediction
+![Sales Prediction](Screenshots/Predict.png)
+
+### AI Knowledge Assistant
+![AI Knowledge Assistant](Screenshots/Assistant.png)
+
 ## Features
 
 ### 1. Interactive Dashboard
@@ -58,6 +78,14 @@ The application allows users to:
 
 ## Dataset
 
+### Dataset Source
+
+The dataset was obtained from Kaggle:
+
+[Video Game Sales with Ratings](https://www.kaggle.com/datasets/rush4ratio/video-game-sales-with-ratings)
+
+The dataset contains historical video game sales information across platforms, genres, publishers, and regions.
+
 **Video Game Sales with Ratings**
 
 The project uses the Video Game Sales dataset containing historical information about video game titles, platforms, release years, genres, publishers, and regional/global sales.
@@ -97,7 +125,6 @@ GameScope/
 │   ├── main.py
 │   ├── rag.py
 │   ├── Dockerfile
-│   └── Knowledge_Base/
 │
 ├── Frontend/
 │   ├── src/
@@ -113,8 +140,11 @@ GameScope/
 │   └── random_forest_model.pkl
 │
 ├── Notebooks/
+│
+├── Dockerfile
 ├── docker-compose.yml
 ├── requirements.txt
+├── requirements-cloud.txt
 ├── .env.example
 └── README.md
 ```
